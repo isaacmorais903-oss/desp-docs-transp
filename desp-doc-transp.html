@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Frete Completa</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f0f2f5; margin: 0; padding: 15px; color: #1c1e21; }
+        .container { max-width: 500px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        
+        h1 { text-align: center; color: #007AFF; font-size: 20px; margin-bottom: 20px; }
+        .section-title { font-size: 14px; text-transform: uppercase; color: #65676b; font-weight: bold; margin-top: 25px; margin-bottom: 10px; border-bottom: 1px solid #e4e6eb; padding-bottom: 5px; }
+        
+        label { display: block; font-size: 13px; font-weight: 600; color: #333; margin-top: 12px; margin-bottom: 4px; }
+        input, select { width: 100%; padding: 14px; border: 1px solid #ddd; border-radius: 10px; font-size: 16px; box-sizing: border-box; background-color: #fff; transition: border-color 0.2s; }
+        input:focus, select:focus { border-color: #007AFF; outline: none; }
+        
+        .row { display: flex; gap: 10px; }
+        .col-half { flex: 1; }
+        .col-3 { flex: 3; }
+        .col-1 { flex: 1; }
+
+        .btn-map { background-color: #34C759; color: white; border: none; padding: 12px; width: 100%; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 10px; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 2px 5px rgba(52, 199, 89, 0.3); }
+        .btn-calc { background-color: #007AFF; color: white; border: none; padding: 16px; width: 100%; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 30px; box-shadow: 0 4px 10px rgba(0, 122, 255, 0.3); }
+        .btn-calc:active { transform: scale(0.98); }
+
+        /* Tabela de Resultados */
+        .result-box { background-color: #F7F9FC; border: 1px solid #E1E8ED; border-radius: 12px; padding: 15px; margin-top: 25px; display: none; }
+        .result-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; color: #555; }
+        .result-val { font-weight: bold; color: #333; }
+        
+        .destaque-frete { background-color: #fff; padding: 10px; border-radius: 8px; border-left: 4px solid #34C759; margin-bottom: 15px; }
+        .total-row { border-top: 2px solid #ddd; padding-top: 12px; margin-top: 10px; font-size: 18px; color: #007AFF; font-weight: 800; display: flex; justify-content: space-between; }
+        
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🚛 Calculadora de Fretes</h1>
+
+    <div class="section-title">Rota</div>
+    <div class="row">
+        <div class="col-1">
+            <label>UF Origem</label>
+            <select id="ufOrigem">
+                <option value="SP">SP</option><option value="MG">MG</option><option value="GO">GO</option><option value="RJ">RJ</option><option value="RS">RS</option><option value="SC">SC</option><option value="PR">PR</option><option value="BA">BA</option><option value="MT">MT</option><option value="MS">MS</option><option value="ES">ES</option><option value="DF">DF</option><option value="TO">TO</option><option value="PA">PA</option>
+            </select>
+        </div>
+        <div class="col-3">
+            <label>Cidade Origem</label>
+            <input type="text" id="cidadeOrigem" placeholder="Ex: Cristalina">
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-1">
+            <label>UF Destino</label>
+            <select id="ufDestino">
+                <option value="SP">SP</option><option value="MG" selected>MG</option><option value="GO">GO</option><option value="RJ">RJ</option><option value="RS">RS</option><option value="SC">SC</option><option value="PR">PR</option><option value="BA">BA</option><option value="MT">MT</option><option value="MS">MS</option><option value="ES">ES</option><option value="DF">DF</option><option value="TO">TO</option><option value="PA">PA</option>
+            </select>
+        </div>
+        <div class="col-3">
+            <label>Cidade Destino</label>
+            <input type="text" id="cidadeDestino" placeholder="Ex: Uberlandia">
+        </div>
+    </div>
+
+    <a href="#" class="btn-map" onclick="abrirMaps(event)">📍 Ver Distância no Maps</a>
+    
+    <label>Distância (KM)</label>
+    <input type="number" id="km" placeholder="Informe a distância do mapa">
+
+    <div class="section-title">Veículo e ANTT</div>
+    <div class="row">
+        <div class="col-half">
+            <label>Tipo de Carga</label>
+            <select id="tipoCarga">
+                <option value="granel">Granel Sólido</option>
+                <option value="frigo">Frigorificada</option>
+                <option value="geral">Carga Geral</option>
+                <option value="neo">Neogranel</option>
+                <option value="perigosa">Perigosa</option>
+            </select>
+        </div>
+        <div class="col-half">
+            <label>Nº de Eixos</label>
+            <select id="numEixos">
+                <option value="4">4 Eixos</option>
+                <option value="5">5 Eixos</option>
+                <option value="6">6 Eixos</option>
+                <option value="7">7 Eixos</option>
+                <option value="9">9 Eixos</option>
+            </select>
+        </div>
+    </div>
+    
+    <label>Valor do Frete (Calculado)</label>
+    <input type="number" id="freteMinimo" placeholder="0.00">
+
+    <div class="section-title">Financeiro</div>
+    <label>Valor da Nota Fiscal (R$)</label>
+    <input type="number" id="valorNota" placeholder="0.00">
+
+    <div class="row">
+        <div class="col-half">
+            <label>Seguro (%)</label>
+            <input type="number" id="percSeguro" placeholder="0.20" step="0.001">
+        </div>
+        <div class="col-half">
+            <label>Taxa Adm (R$)</label>
+            <input type="number" id="taxaAdm" placeholder="0.00">
+        </div>
+    </div>
+
+    <button class="btn-calc" onclick="calcularTudo()">CALCULAR TOTAL</button>
+
+    <div class="result-box" id="resultado">
+        <div class="destaque-frete">
+            <div class="result-row">
+                <span>Frete Bruto (ANTT):</span>
+                <span class="result-val" id="resFrete">-</span>
+            </div>
+            <div class="result-row">
+                <span>Alíquota ICMS:</span>
+                <span class="result-val" id="resAliquota">-</span>
+            </div>
+        </div>
+
+        <div class="result-row">
+            <span>Base Reduzida (80%):</span>
+            <span class="result-val" id="resBase">-</span>
+        </div>
+        <div class="result-row">
+            <span>Valor ICMS (Imposto):</span>
+            <span class="result-val" id="resICMS">-</span>
+        </div>
+        <div class="result-row">
+            <span>Valor Seguro:</span>
+            <span class="result-val" id="resSeguro">-</span>
+        </div>
+        <div class="result-row">
+            <span>Taxa Adm:</span>
+            <span class="result-val" id="resTaxa">-</span>
+        </div>
+        
+        <div class="total-row">
+            <span>TOTAL DESPESAS</span>
+            <span id="resTotal">R$ 0,00</span>
+        </div>
+        <div style="text-align:right; font-size:11px; color:#999; margin-top:5px;">(ICMS + Seguro + Taxa Adm)</div>
+    </div>
+
+</div>
+
+<script>
+    // --- TABELA DE PREÇOS SIMPLIFICADA (Exemplo: R$ por KM) ---
+    // Você pode alterar esses valores de multiplicador aqui
+    const tabelaPrecos = {
+        'granel': { '4': 4.50, '5': 5.20, '6': 6.00, '7': 7.10, '9': 8.50 },
+        'frigo':  { '4': 5.00, '5': 5.80, '6': 6.80, '7': 7.90, '9': 9.20 },
+        'geral':  { '4': 4.80, '5': 5.50, '6': 6.20, '7': 7.30, '9': 8.80 },
+        'neo':    { '4': 4.90, '5': 5.60, '6': 6.50, '7': 7.60, '9': 9.00 },
+        'perigosa': { '4': 6.00, '5': 7.00, '6': 8.00, '7': 9.50, '9': 11.00 }
+    };
+
+    function formatarMoeda(valor) {
+        return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function abrirMaps(e) {
+        e.preventDefault();
+        const cOrig = document.getElementById('cidadeOrigem').value;
+        const uOrig = document.getElementById('ufOrigem').value;
+        const cDest = document.getElementById('cidadeDestino').value;
+        const uDest = document.getElementById('ufDestino').value;
+
+        if(!cOrig || !cDest) {
+            alert("Preencha as cidades para abrir o mapa!");
+            return;
+        }
+        // Link Universal Google Maps
+        const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(cOrig)},${uOrig}&destination=${encodeURIComponent(cDest)},${uDest}`;
+        window.open(url, '_blank');
+    }
+
+    function calcularTudo() {
+        // 1. Pegar Dados Básicos
+        const km = parseFloat(document.getElementById('km').value) || 0;
+        const tipoCarga = document.getElementById('tipoCarga').value;
+        const eixos = document.getElementById('numEixos').value;
+        let freteManual = parseFloat(document.getElementById('freteMinimo').value) || 0;
+
+        // 2. Calcular Frete ANTT (Se o usuário não digitou manual, calcula auto)
+        let valorFrete = freteManual;
+        
+        // Se digitou KM e não digitou frete manual, calcula pelo fator
+        if (km > 0 && freteManual === 0) {
+            const fator = tabelaPrecos[tipoCarga][eixos] || 5.00; // Pega o preço na tabela
+            valorFrete = km * fator;
+            // Preenche o campo visualmente para o usuário ver
+            document.getElementById('freteMinimo').value = valorFrete.toFixed(2);
+        }
+
+        // 3. Dados Financeiros
+        const valorNota = parseFloat(document.getElementById('valorNota').value) || 0;
+        const percSeguro = parseFloat(document.getElementById('percSeguro').value) || 0;
+        const taxaAdm = parseFloat(document.getElementById('taxaAdm').value) || 0;
+
+        // 4. Lógica ICMS (Estado Rico vs Pobre)
+        const ufOrigem = document.getElementById('ufOrigem').value;
+        const ufDestino = document.getElementById('ufDestino').value;
+        const sulSudeste = ['RS','SC','PR','SP','MG','RJ']; 
+        
+        let aliquota = 0.12; 
+        if (ufOrigem === ufDestino) {
+            aliquota = 0.18; 
+        } else if (!sulSudeste.includes(ufOrigem)) {
+            aliquota = 0.12; 
+        } else if (sulSudeste.includes(ufDestino)) {
+            aliquota = 0.12; 
+        } else {
+            aliquota = 0.07; 
+        }
+
+        // 5. Cálculos Finais
+        const baseReduzida = valorFrete * 0.8;
+        const valorICMS = baseReduzida * aliquota;
+        const valorSeguro = valorNota * (percSeguro / 100);
+        const totalDespesas = valorICMS + valorSeguro + taxaAdm;
+
+        // 6. Exibir Resultados
+        document.getElementById('resFrete').innerText = formatarMoeda(valorFrete);
+        document.getElementById('resAliquota').innerText = (aliquota * 100).toFixed(0) + "%";
+        document.getElementById('resBase').innerText = formatarMoeda(baseReduzida);
+        document.getElementById('resICMS').innerText = formatarMoeda(valorICMS);
+        document.getElementById('resSeguro').innerText = formatarMoeda(valorSeguro);
+        document.getElementById('resTaxa').innerText = formatarMoeda(taxaAdm);
+        
+        document.getElementById('resTotal').innerText = formatarMoeda(totalDespesas);
+
+        document.getElementById('resultado').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
